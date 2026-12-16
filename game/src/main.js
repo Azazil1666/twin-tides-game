@@ -183,17 +183,19 @@ function stageShot() {
   if (!shotMode) return;
 
   if (shot === 'cover') {
-    // Mid-crisis cover v2: Coral Market, 11 found, rival on 15/16,
-    // clock at 0:09, cursor mid-click on the vanished yellow sail
-    // (diff 14) with the gold focus rings linking both panels.
+    // Mid-crisis cover v3: Coral Market, only 4 found so the panels
+    // stay clean and one lie is the hero — rival on 15/16, clock at
+    // 0:09, cursor mid-click on the vanished yellow sail (diff 14)
+    // with the gold focus rings linking both panels. v2 staged 11
+    // found and the eleven gold rings buried the focal pair.
     loadScene(36, true);
-    state.found = new Set(state.scene.diffs.slice(0, 11).map((d) => d.id));
+    state.found = new Set(state.scene.diffs.slice(0, 4).map((d) => d.id));
     state.timeLeft = 9;
     state.timeUsed = START_TIME - 9;
     state.rival = 15;
-    state.coins = 185;
-    state.combo = 6;
-    state.bestCombo = 6;
+    state.coins = 220;
+    state.combo = 4;
+    state.bestCombo = 4;
     state.stars = 84;
     state.cleared = rangeSet(58);
     const focus = state.scene.diffs[14];
