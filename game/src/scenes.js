@@ -8,7 +8,7 @@
 // - Deterministic: the same seed string + index always builds the
 //   identical harbour, on any machine, forever. Replays, hints and
 //   shared challenges all rely on that.
-// - Large motifs: sizes run 0.055–0.095 of panel width. The game is
+// - Large motifs: sizes run 0.065–0.11 of panel width. The game is
 //   about noticing, not pixel-hunting, so nothing is tiny.
 // - Spread out: motifs sit on a jittered grid and the 16 lies are
 //   chosen one per panel sector where possible, so differences
@@ -71,8 +71,8 @@ const HIT_RADIUS = 0.075;
 
 // Motif size band, as a fraction of panel width. The floor is the
 // readability promise — nothing renders smaller than this.
-const SIZE_MIN = 0.055;
-const SIZE_MAX = 0.095;
+const SIZE_MIN = 0.065;
+const SIZE_MAX = 0.11;
 
 // Panel-space margins motifs must stay inside, so large motifs near
 // an edge are never clipped by the panel frame.

@@ -123,6 +123,7 @@ const state = {
   message: 'Two harbours, sixteen lies. Tap a difference!',
   hintId: null,
   hintTimer: 0,
+  focusId: null,
   pulse: 0,
   cursor: { x: 0.5, y: 0.5 },
   muted: false,
@@ -161,6 +162,7 @@ function loadScene(index, keepMessage) {
   state.starsEarned = 0;
   state.hintId = null;
   state.hintTimer = 0;
+  state.focusId = null;
   state.wrongFlash = 0;
   state.lastWrong = null;
   state.cursor = { x: 0.5, y: 0.5 };
@@ -181,18 +183,23 @@ function stageShot() {
   if (!shotMode) return;
 
   if (shot === 'cover') {
-    // Mid-crisis cover: Coral Market, 11 found, rival ahead, clock low.
+    // Mid-crisis cover v2: Coral Market, 11 found, rival on 15/16,
+    // clock at 0:09, cursor mid-click on the vanished yellow sail
+    // (diff 14) with the gold focus rings linking both panels.
     loadScene(36, true);
     state.found = new Set(state.scene.diffs.slice(0, 11).map((d) => d.id));
-    state.timeLeft = 47;
-    state.timeUsed = START_TIME - 47;
-    state.rival = 13;
+    state.timeLeft = 9;
+    state.timeUsed = START_TIME - 9;
+    state.rival = 15;
     state.coins = 185;
     state.combo = 6;
     state.bestCombo = 6;
     state.stars = 84;
     state.cleared = rangeSet(58);
-    state.message = '5 lies still hiding — rival is ahead!';
+    const focus = state.scene.diffs[14];
+    state.focusId = focus ? focus.id : null;
+    if (focus) state.cursor = { x: focus.x, y: focus.y };
+    state.message = 'RIVAL NEEDS 1 — HURRY!';
     state.screen = 'play';
   } else if (shot === 'map') {
     loadScene(36, true);
@@ -616,6 +623,71 @@ function drawWrongFlash() {
   ctx.restore();
 }
 
+// Spotlight one lie mid-click: thick gold rings on BOTH panels at the
+// same spot, joined by a dashed gold link across the gutter, with a
+// click burst on the twin panel. Staged for the cover shot.
+function drawFocusLink() {
+  if (state.focusId === null || !state.scene) return;
+  const diff = state.scene.diffs.find((d) => d.id === state.focusId);
+  if (!diff) return;
+  const lx = LEFT.x + diff.x * LEFT.w;
+  const rx = RIGHT.x + diff.x * RIGHT.w;
+  const y = LEFT.y + diff.y * LEFT.h;
+  const r = 50;
+  ctx.save();
+  ctx.lineCap = 'round';
+  // Dashed link between the rings (ink underlay, then gold).
+  for (const [style, width] of [['rgba(7,19,31,0.55)', 10], ['#ffc93c', 5.5]]) {
+    ctx.beginPath();
+    ctx.setLineDash([16, 11]);
+    ctx.moveTo(lx + r, y);
+    ctx.lineTo(rx - r, y);
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // Soft gold glow so the focal spot pops from the scene.
+  for (const cx of [lx, rx]) {
+    const glow = ctx.createRadialGradient(cx, y, 4, cx, y, r);
+    glow.addColorStop(0, 'rgba(255,201,60,0.38)');
+    glow.addColorStop(1, 'rgba(255,201,60,0)');
+    ctx.beginPath();
+    ctx.arc(cx, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = glow;
+    ctx.fill();
+  }
+  // Paired gold rings.
+  for (const cx of [lx, rx]) {
+    ctx.beginPath();
+    ctx.arc(cx, y, r, 0, Math.PI * 2);
+    ctx.strokeStyle = '#14313f';
+    ctx.lineWidth = 12;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, y, r, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffc93c';
+    ctx.lineWidth = 7.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, y, r - 7, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  // Click burst around the twin ring.
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.4;
+    ctx.beginPath();
+    ctx.moveTo(rx + Math.cos(a) * (r + 12), y + Math.sin(a) * (r + 12));
+    ctx.lineTo(rx + Math.cos(a) * (r + 30), y + Math.sin(a) * (r + 30));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function draw() {
   syncAliases();
   drawBackdrop(ctx, W, H, state.scene ? state.scene.world : null);
@@ -629,11 +701,12 @@ function draw() {
       hintId: state.hintId,
       pulse: state.pulse,
       cursor: state.cursor,
-      magnify: state.hintId !== null,
+      magnify: state.hintId !== null || state.focusId !== null,
     };
     drawPanel(ctx, state.scene, LEFT, 'left', state.found, { ...opts, cursor: null });
     drawPanel(ctx, state.scene, RIGHT, 'right', state.found, opts);
     drawPanelLabels(ctx);
+    drawFocusLink();
     drawWrongFlash();
     drawMagnifier();
   }

@@ -153,61 +153,61 @@ export function drawTopBar(ctx, state) {
   ctx.fillRect(0, 102, W, 3);
   ctx.textBaseline = 'alphabetic';
 
-  // Left block: x24..~354 — title, scale line, harbour/world, cleared.
+  // Left block: x24..~296 — stacked title, harbour/world below.
+  // (The inventory count strip lives large in the bottom bar.)
   ctx.textAlign = 'left';
   ctx.fillStyle = GOLD;
-  ctx.font = font(900, 34);
-  ctx.fillText((TITLE || 'TWIN TIDES').toUpperCase(), 24, 38);
-  ctx.fillStyle = DIM;
-  const scaleLine = `${TOTAL_SCENES} HARBOURS · ${DIFFS_PER_SCENE} LIES EACH · 8 WORLDS · 48 TRICKS`;
-  fitFont(ctx, 800, 14, scaleLine, 330, 11);
-  ctx.fillText(scaleLine, 24, 58);
+  ctx.font = font(900, 42);
+  const titleWords = (TITLE || 'TWIN TIDES').toUpperCase().split(' ');
+  ctx.fillText(titleWords[0] || 'TWIN', 24, 42);
+  ctx.fillText(titleWords.slice(1).join(' ') || 'TIDES', 24, 84);
   const harbourNo = String((state.sceneIndex ?? state.index ?? 0) + 1).padStart(3, '0');
-  const harbourLine = `HARBOUR ${harbourNo}/${TOTAL_SCENES} · ${stateWorldName(state).toUpperCase()}`;
-  ctx.fillStyle = CREAM;
-  fitFont(ctx, 800, 16, harbourLine, 330, 12);
-  ctx.fillText(harbourLine, 24, 79);
   ctx.fillStyle = DIM;
-  ctx.font = font(800, 14);
-  ctx.fillText(`CLEARED ${cleared}/${TOTAL_SCENES} · ★${state.stars ?? state.totalStars ?? 0}`, 24, 97);
+  fitFont(ctx, 800, 16, `HARBOUR ${harbourNo}/${TOTAL_SCENES} · ${stateWorldName(state).toUpperCase()}`, 272, 12);
+  ctx.fillText(`HARBOUR ${harbourNo}/${TOTAL_SCENES} · ${stateWorldName(state).toUpperCase()}`, 24, 100);
 
-  // Centre block: x380..900 — huge found/remain, then slim race bars.
-  const foundText = `FOUND ${found}/${DIFFS_PER_SCENE} · `;
-  const remainText = `${remain} REMAIN`;
-  fitFont(ctx, 900, 46, foundText + remainText, 510, 30);
-  const fw = ctx.measureText(foundText).width;
-  const rw = ctx.measureText(remainText).width;
-  const startX = 640 - (fw + rw) / 2;
+  // Centre block: x316..932 — the race is the hero. Two stacked rows,
+  // label + digits at one big size, thick meter bar beside each row,
+  // so FOUND vs RIVAL reads even at a 200px-wide thumbnail.
+  const raceX = 316;
+  const raceBarX = 656;
+  const raceBarW = 276; // ends at 932, clear of the timer pill
   ctx.textAlign = 'left';
-  ctx.fillStyle = CREAM;
-  ctx.fillText(foundText, startX, 50);
-  ctx.fillStyle = remain <= 3 ? RED : AMBER;
-  ctx.fillText(remainText, startX + fw, 50);
-
-  const labelX = 392;
-  const barX = 512;
-  const barW = 378; // ends at 890, clear of the right block
-  ctx.font = font(900, 15);
+  ctx.font = font(900, 50);
   ctx.fillStyle = TEAL_BRIGHT;
-  ctx.fillText(`YOU ${found}/${DIFFS_PER_SCENE}`, labelX, 74);
-  bar(ctx, barX, 63, barW, 13, found / DIFFS_PER_SCENE, TEAL_BRIGHT);
-  ctx.fillStyle = RED;
-  ctx.fillText(`RIVAL ${rival}/${DIFFS_PER_SCENE}`, labelX, 95);
-  bar(ctx, barX, 84, barW, 13, rival / DIFFS_PER_SCENE, RED);
+  ctx.fillText('FOUND ', raceX, 48);
+  const foundLabelW = ctx.measureText('FOUND ').width;
+  ctx.fillStyle = CREAM;
+  ctx.fillText(`${found}/${DIFFS_PER_SCENE}`, raceX + foundLabelW, 48);
+  bar(ctx, raceBarX, 24, raceBarW, 26, found / DIFFS_PER_SCENE, TEAL_BRIGHT);
 
-  // Right block: x930..1256 — timer, coins + combo below.
-  ctx.textAlign = 'right';
+  ctx.fillStyle = RED;
+  ctx.fillText('RIVAL ', raceX, 97);
+  const rivalLabelW = ctx.measureText('RIVAL ').width;
+  ctx.fillText(`${rival}/${DIFFS_PER_SCENE}`, raceX + rivalLabelW, 97);
+  bar(ctx, raceBarX, 73, raceBarW, 26, rival / DIFFS_PER_SCENE, RED);
+
+  // Right block: x948..1256 — timer pill (solid red when urgent),
+  // remain + coins/combo below.
   const urgent = (state.timeLeft ?? 0) < 60;
-  ctx.fillStyle = urgent ? RED : CREAM;
-  ctx.font = font(900, 48);
-  ctx.fillText(fmtTime(state.timeLeft ?? 0), W - 24, 50);
-  ctx.font = font(900, 20);
-  ctx.fillStyle = GOLD;
+  roundRectPath(ctx, 948, 8, 308, 64, 16);
+  ctx.fillStyle = urgent ? '#d90429' : 'rgba(255,246,224,0.12)';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = urgent ? GOLD : DIM;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = urgent ? '#ffffff' : CREAM;
+  ctx.font = font(900, 56);
+  ctx.fillText(fmtTime(state.timeLeft ?? 0), 948 + 154, 58);
+  ctx.font = font(900, 21);
+  ctx.fillStyle = remain <= 5 ? AMBER : GOLD;
   const combo = state.combo ?? 0;
   const rightLine = combo > 1
-    ? `● ${state.coins ?? 0}   COMBO x${combo}`
-    : `● ${state.coins ?? 0}`;
-  ctx.fillText(rightLine, W - 24, 82);
+    ? `${remain} REMAIN · ●${state.coins ?? 0} · COMBO x${combo}`
+    : `${remain} REMAIN · ●${state.coins ?? 0}`;
+  fitFont(ctx, 900, 21, rightLine, 308, 15);
+  ctx.fillText(rightLine, 948 + 154, 97);
 
   ctx.restore();
 }
@@ -216,9 +216,9 @@ export function drawTopBar(ctx, state) {
 // Button geometry is defined once; drawBottomBar paints exactly these
 // rects and the game hit-tests clicks against the same array.
 export const BUTTONS = [
-  { id: 'hint', x: 24, y: 632, w: 232, h: 56 },
-  { id: 'freeze', x: 272, y: 632, w: 292, h: 56 },
-  { id: 'time', x: 580, y: 632, w: 212, h: 56 },
+  { id: 'hint', x: 24, y: 630, w: 232, h: 42 },
+  { id: 'freeze', x: 272, y: 630, w: 292, h: 42 },
+  { id: 'time', x: 580, y: 630, w: 212, h: 42 },
 ];
 
 const BUTTON_LABELS = {
@@ -252,33 +252,68 @@ export function drawBottomBar(ctx, state) {
     ctx.strokeStyle = affordable ? GOLD : 'rgba(255,201,60,0.35)';
     ctx.stroke();
     ctx.fillStyle = affordable ? CREAM : 'rgba(255,246,224,0.45)';
-    ctx.font = font(900, 24);
+    ctx.font = font(900, 22);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(BUTTON_LABELS[b.id], b.x + b.w / 2, b.y + b.h / 2 + 1);
   }
 
-  // Wrong-click penalty note, top-right of the bar
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = RED;
-  ctx.font = font(900, 22);
-  ctx.fillText('WRONG −5s', W - 24, 652);
-
-  // Message line: right-aligned inside x820..1256 (buttons end at 792),
+  // Message line: right-aligned inside x808..1256 (buttons end at 792),
   // shrunk until it fits so it can never overflow or hit the buttons.
+  ctx.textBaseline = 'alphabetic';
   if (state.message) {
     ctx.textAlign = 'right';
     ctx.fillStyle = GOLD;
-    fitFont(ctx, 900, 22, state.message, W - 24 - 820, 12);
-    ctx.fillText(state.message, W - 24, 686);
+    fitFont(ctx, 900, 27, state.message, W - 24 - 808, 14);
+    ctx.fillText(state.message, W - 24, 652);
   }
-
-  // Controls hint along the bottom edge
-  ctx.textAlign = 'left';
+  ctx.textAlign = 'right';
   ctx.fillStyle = DIM;
-  ctx.font = font(800, 17);
-  ctx.fillText('Click either picture · M map · N next harbour', 24, 712);
+  ctx.font = font(800, 16);
+  ctx.fillText('WRONG −5s · M map · N next harbour', W - 24, 670);
+
+  // Count strip: totalled inventory, numbers huge, labels large —
+  // 240 harbours x 16 lies = 3,840 lies, 8 worlds, 48 tricks.
+  ctx.fillStyle = TEAL;
+  ctx.fillRect(0, 678, W, 2);
+  const groups = [
+    [`${TOTAL_SCENES}`, 'HARBOURS'],
+    [`${(TOTAL_SCENES * DIFFS_PER_SCENE).toLocaleString('en-US')}`, 'LIES'],
+    ['8', 'WORLDS'],
+    ['48', 'TRICKS'],
+  ];
+  const numFont = font(900, 44);
+  const labelFont = font(900, 27);
+  const sep = ' · ';
+  let stripW = 0;
+  const widths = groups.map(([num, label]) => {
+    ctx.font = numFont;
+    const nw = ctx.measureText(num).width;
+    ctx.font = labelFont;
+    const lw = ctx.measureText(` ${label}`).width;
+    stripW += nw + lw;
+    return { nw, lw };
+  });
+  ctx.font = labelFont;
+  const sepW = ctx.measureText(sep).width;
+  stripW += sepW * (groups.length - 1);
+  let sx = (W - stripW) / 2;
+  ctx.textAlign = 'left';
+  groups.forEach(([num, label], i) => {
+    ctx.font = numFont;
+    ctx.fillStyle = GOLD;
+    ctx.fillText(num, sx, 714);
+    sx += widths[i].nw;
+    ctx.font = labelFont;
+    ctx.fillStyle = CREAM;
+    ctx.fillText(` ${label}`, sx, 714);
+    sx += widths[i].lw;
+    if (i < groups.length - 1) {
+      ctx.fillStyle = TEAL_BRIGHT;
+      ctx.fillText(sep, sx, 714);
+      sx += sepW;
+    }
+  });
 
   ctx.restore();
 }

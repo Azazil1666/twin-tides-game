@@ -32,8 +32,9 @@ harbourmaster finds them first.
 - **240 harbours** to clear, shown on the harbour map.
 - **16 lies** planted in every harbour.
 - **8 worlds**, each with its own sky, sea, sand and accent colours.
-- **48 trick types** — recolours, swaps, missing motifs, extra motifs and
-  more — so no two harbours lie in quite the same way.
+- **48 named tricks** across **6 lie types** (vanish, colour, grow, flip,
+  shrink, swap) — so no two harbours lie in quite the same way.
+- **3,840 deterministic lies** in total (240 harbours x 16 lies each).
 
 ## Priced help
 

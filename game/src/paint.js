@@ -435,12 +435,12 @@ function drawFoam(ctx, px, py, size, seed) {
     ctx.stroke(); } for (let i = 0; i < 4; i++) {
     sparkle(ctx, px + (rand() - 0.5) * size * 0.85, py + (rand() - 0.5) * size * 0.7,
       3 + rand() * 3.5, '#ffffff', 0.55); } ctx.restore(); }
-function drawFoundRing(ctx, px, py, size) { const r = Math.max(26, size * 0.85); circle(ctx, px, py, r);
-  ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke(); circle(ctx, px, py, r); ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 6; ctx.stroke(); circle(ctx, px, py, r - 5.5); ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2.6; ctx.stroke();
+function drawFoundRing(ctx, px, py, size) { const r = Math.max(24, size * 0.8); circle(ctx, px, py, r);
+  ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.stroke(); circle(ctx, px, py, r); ctx.strokeStyle = GOLD;
+  ctx.lineWidth = 3.6; ctx.stroke(); circle(ctx, px, py, r - 4); ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = 1.8; ctx.stroke();
   // Check badge on the ring's top-right shoulder.
-  const bx = px + r * 0.72, by = py - r * 0.72; circle(ctx, bx, by, 13); fs(ctx, '#22c55e', 3);
+  const bx = px + r * 0.72, by = py - r * 0.72; circle(ctx, bx, by, 11); fs(ctx, '#22c55e', 3);
   ctx.beginPath(); ctx.moveTo(bx - 6, by + 0.5); ctx.lineTo(bx - 1.5, by + 5); ctx.lineTo(bx + 6.5, by - 5);
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.stroke(); }
