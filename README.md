@@ -1,5 +1,13 @@
 # TWIN TIDES — 240 Harbours, 16 Lies Each
 
+[![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Azazil1666/twin-tides-game/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Azazil1666/twin-tides-game/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
+
+Entered in [the competition on make.fun](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400).
+
+![cover](screenshots/1-cover.jpg)
+
 A spot-the-difference race across twin harbours. Two panels look like the
 same harbour at the same moment — but one of them is lying, sixteen times
 over. Find every lie before the clock runs out and before the rival
@@ -66,3 +74,15 @@ writes `dossier.json` beside them:
 ```sh
 node main.ts
 ```
+
+## Structure
+
+- `game/src/config.js` — game constants and tuning.
+- `game/src/random.js` — seeded random helpers.
+- `game/src/scenes.js` — harbour scene generation.
+- `game/src/paint.js` — canvas painting of both panels.
+- `game/src/hud.js` — heads-up display and controls.
+- `game/src/audio.js` — sound effects.
+- `game/src/main.js` — game entry point and main loop.
+
+MIT licensed. Original art, names and code.
